@@ -1,0 +1,493 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block title %}Chatbot Admin Dashboard{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'chatbot/css/admin.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* Enhanced Admin Dashboard Styles */
+.stat-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+}
+
+.stat-icon.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-icon.bg-success {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+}
+
+.stat-icon.bg-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-icon.bg-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: #2c3e50;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin: 0;
+    font-weight: 500;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin: 20px 0;
+}
+
+.activity-feed {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    padding: 15px;
+    border-left: 3px solid #667eea;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+    border-radius: 0 10px 10px 0;
+    transition: all 0.2s ease;
+}
+
+.activity-item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.activity-time {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.quick-stats {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.quick-stats h6 {
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 15px;
+}
+
+.quick-stat-item {
+    text-align: center;
+    padding: 10px;
+}
+
+.quick-stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: block;
+}
+
+.quick-stat-label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block dashboard-body %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="fas fa-robot me-2"></i>Chatbot Administration</h2>
+                <div class="btn-group">
+                    <a href="{% url 'chatbot:admin_faq_manage' %}" class="btn btn-primary">
+                        <i class="fas fa-question-circle me-1"></i>Manage FAQs
+                    </a>
+                    <a href="{% url 'chatbot:admin_settings' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-cog me-1"></i>Settings
+                    </a>
+                    <a href="{% url 'chatbot:admin_analytics' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-chart-bar me-1"></i>Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <h6>Today's Overview</h6>
+        <div class="row">
+            <div class="col-3">
+                <div class="quick-stat-item">
+                    <span class="quick-stat-number">{{ today_conversations|default:0 }}</span>
+                    <span class="quick-stat-label">Conversations</span>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="quick-stat-item">
+                    <span class="quick-stat-number">{{ today_messages|default:0 }}</span>
+                    <span class="quick-stat-label">Messages</span>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="quick-stat-item">
+                    <span class="quick-stat-number">{{ avg_response_time|default:0 }}s</span>
+                    <span class="quick-stat-label">Avg Response</span>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="quick-stat-item">
+                    <span class="quick-stat-number">{{ satisfaction_rate|default:0 }}%</span>
+                    <span class="quick-stat-label">Satisfaction</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="stat-content ms-3">
+                            <h3 class="stat-number">{{ total_conversations|default:0 }}</h3>
+                            <p class="stat-label">Total Conversations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content ms-3">
+                            <h3 class="stat-number">{{ resolved_queries|default:0 }}</h3>
+                            <p class="stat-label">Resolved Queries</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content ms-3">
+                            <h3 class="stat-number">{{ active_users|default:0 }}</h3>
+                            <p class="stat-label">Active Users</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="stat-content ms-3">
+                            <h3 class="stat-number">{{ total_faqs|default:0 }}</h3>
+                            <p class="stat-label">FAQ Entries</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Conversation Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="conversationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Query Categories
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity and Top FAQs -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-feed">
+                        {% if recent_activities %}
+                            {% for activity in recent_activities %}
+                            <div class="activity-item">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ activity.action }}</strong>
+                                    <span class="activity-time">{{ activity.created_at|timesince }} ago</span>
+                                </div>
+                                <p class="mb-0">{{ activity.description }}</p>
+                                {% if activity.user %}
+                                <small class="text-muted">by {{ activity.user.get_full_name|default:activity.user.username }}</small>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-2x mb-3"></i>
+                                <p>No recent activity</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-fire me-2"></i>Top FAQ Questions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if top_faqs %}
+                        {% for faq in top_faqs %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <strong>{{ faq.question|truncatechars:50 }}</strong>
+                                <br>
+                                <small class="text-muted">Asked {{ faq.hit_count }} times</small>
+                            </div>
+                            <div class="badge bg-primary">{{ faq.hit_count }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-question-circle fa-2x mb-3"></i>
+                            <p>No FAQ data available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration for charts
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0,0,0,0.1)'
+                }
+            },
+            x: {
+                grid: {
+                    color: 'rgba(0,0,0,0.1)'
+                }
+            }
+        }
+    };
+
+    // Conversation Trends Chart
+    const conversationCtx = document.getElementById('conversationChart');
+    if (conversationCtx) {
+        new Chart(conversationCtx, {
+            type: 'line',
+            data: {
+                labels: {% if conversation_dates %}{{ conversation_dates|safe }}{% else %}[]{% endif %},
+                datasets: [{
+                    label: 'Conversations',
+                    data: {% if conversation_counts %}{{ conversation_counts|safe }}{% else %}[]{% endif %},
+                    borderColor: 'rgb(102, 126, 234)',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: chartOptions
+        });
+    }
+
+    // Category Distribution Chart
+    const categoryCtx = document.getElementById('categoryChart');
+    if (categoryCtx) {
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {% if category_labels %}{{ category_labels|safe }}{% else %}['Admissions', 'Fees', 'Schedule', 'General']{% endif %},
+                datasets: [{
+                    data: {% if category_data %}{{ category_data|safe }}{% else %}[30, 25, 20, 25]{% endif %},
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(86, 171, 47, 0.8)',
+                        'rgba(240, 147, 251, 0.8)',
+                        'rgba(79, 172, 254, 0.8)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    }
+
+    // Auto-refresh data every 30 seconds
+    setInterval(function() {
+        fetch('{% url "chatbot:admin_dashboard_data" %}')
+            .then(response => response.json())
+            .then(data => {
+                // Update stats
+                updateStats(data);
+            })
+            .catch(error => {
+                console.error('Error refreshing dashboard data:', error);
+            });
+    }, 30000);
+
+    function updateStats(data) {
+        // Update stat numbers
+        document.querySelectorAll('.stat-number').forEach((element, index) => {
+            if (data.stats && data.stats[index] !== undefined) {
+                element.textContent = data.stats[index];
+            }
+        });
+
+        // Update quick stats
+        document.querySelectorAll('.quick-stat-number').forEach((element, index) => {
+            if (data.quickStats && data.quickStats[index] !== undefined) {
+                element.textContent = data.quickStats[index];
+            }
+        });
+    }
+
+    // Handle stat card hover effects
+    document.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Activity feed auto-scroll to top when new items are added
+    const activityFeed = document.querySelector('.activity-feed');
+    if (activityFeed) {
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                    activityFeed.scrollTop = 0;
+                }
+            });
+        });
+        
+        observer.observe(activityFeed, {
+            childList: true,
+            subtree: true
+        });
+    }
+});
+</script>
+{% endblock %}

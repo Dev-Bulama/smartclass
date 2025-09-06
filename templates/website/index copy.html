@@ -1,0 +1,775 @@
+{% extends 'website/partials/website_base.html' %} 
+{% load static %} 
+
+{% block extra_css %}
+<!-- Enhanced CSS -->
+<link rel="stylesheet" href="{% static 'landing/css/enhanced.css' %}">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- AOS Animation Library -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+{% endblock %}
+
+{% block main_content %}
+
+<!-- Enhanced Navigation -->
+{% include 'website/partials/website_navbar.html' %}
+
+<!-- Hero Section Start -->
+<section id="home" class="hero-area">
+  <div class="container">
+    <div class="row align-items-center min-vh-100">
+      <div class="col-lg-6 col-md-12 hero-content">
+        <h1 class="hero-title" data-aos="fade-up">
+          {{ request_institute.name|default:"Smart School Management" }}
+        </h1>
+        <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
+          {% if request_institute.motto %}
+            {{ request_institute.motto|safe }}
+          {% else %}
+            Experience the future of education with AI-powered attendance, smart classrooms, and digital transcripts. Join thousands of institutions revolutionizing learning.
+          {% endif %}
+        </p>
+        <div class="hero-buttons" data-aos="fade-up" data-aos-delay="400">
+          <a href="{% url 'pages:online_admission' %}" class="btn-enhanced btn-primary-enhanced">
+            <i class="fas fa-graduation-cap"></i> Apply Now
+          </a>
+          <a href="#features" class="btn-enhanced btn-secondary-enhanced">
+            <i class="fas fa-play"></i> Explore Features
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="600">
+        <div class="hero-image">
+          <img src="{% static 'landing/img/hero-education.svg' %}" 
+               alt="Smart Education" 
+               class="img-fluid"
+               style="max-width: 100%; height: auto;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Hero Section End -->
+
+<!-- Smart Features Section Start -->
+<section id="features" class="smart-features">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <h2>Smart Class Features</h2>
+      <p>Discover cutting-edge educational technology that transforms how students learn and teachers teach</p>
+    </div>
+    
+    <div class="row">
+      <!-- Facial Recognition Attendance -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <h4>Facial Recognition Attendance</h4>
+          <p>Automated attendance tracking using advanced facial recognition technology. Secure, fast, and accurate student identification.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-clock"></i> 99.5% Accuracy • <i class="fas fa-bolt"></i> 2s Check-in</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Chatbot Assistant -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h4>AI Chatbot Assistant</h4>
+          <p>24/7 intelligent support for students and faculty. Get instant answers to academic questions, schedule queries, and more.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-comments"></i> 24/7 Support • <i class="fas fa-brain"></i> Smart Responses</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Digital Transcripts -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-certificate"></i>
+          </div>
+          <h4>Digital Transcripts</h4>
+          <p>Automated GPA calculation and branded PDF transcript generation with digital signatures and verification.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-shield-alt"></i> Secure • <i class="fas fa-download"></i> Instant Download</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Analytics -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h4>Real-time Analytics</h4>
+          <p>Comprehensive dashboards with student performance metrics, attendance trends, and predictive insights.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-chart-bar"></i> Live Data • <i class="fas fa-eye"></i> Insights</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Learning -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="500">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h4>Mobile-First Design</h4>
+          <p>Fully responsive platform accessible on any device. Students and teachers can manage everything on-the-go.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-tablet"></i> All Devices • <i class="fas fa-wifi"></i> Offline Ready</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secure Cloud Storage -->
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="600">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <h4>Secure Cloud Storage</h4>
+          <p>Enterprise-grade security with encrypted data storage, automatic backups, and GDPR compliance.</p>
+          <div class="feature-stats">
+            <small><i class="fas fa-lock"></i> Encrypted • <i class="fas fa-backup"></i> Auto Backup</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Smart Features Section End -->
+
+<!-- Statistics Section Start -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-lg-3 col-md-6 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="stat-item">
+          <span class="stat-number fade-in">1000</span>
+          <div class="stat-label">Active Students</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="stat-item">
+          <span class="stat-number fade-in">150</span>
+          <div class="stat-label">Expert Teachers</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="stat-item">
+          <span class="stat-number fade-in">25</span>
+          <div class="stat-label">Departments</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="stat-item">
+          <span class="stat-number fade-in">99</span>
+          <div class="stat-label">Success Rate %</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Statistics Section End -->
+
+<!-- Chatbot Preview Section Start -->
+<section class="chatbot-preview">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 col-md-12" data-aos="fade-right">
+        <h2>Meet Your AI Assistant</h2>
+        <p class="lead">Our intelligent chatbot is available 24/7 to help students, teachers, and parents with:</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check text-success"></i> Academic schedule and timetables</li>
+          <li><i class="fas fa-check text-success"></i> Assignment deadlines and submissions</li>
+          <li><i class="fas fa-check text-success"></i> Grade inquiries and transcript requests</li>
+          <li><i class="fas fa-check text-success"></i> Campus information and policies</li>
+          <li><i class="fas fa-check text-success"></i> Technical support and guidance</li>
+        </ul>
+        <a href="#" class="btn-enhanced btn-primary-enhanced" onclick="openChatbot()">
+          <i class="fas fa-comments"></i> Try AI Assistant
+        </a>
+      </div>
+      <div class="col-lg-6 col-md-12" data-aos="fade-left">
+        <div class="chatbot-demo">
+          <div class="chat-header">
+            <i class="fas fa-robot"></i> AI Assistant
+          </div>
+          <div class="chat-message bot">
+            <strong>AI:</strong> Hello! How can I help you today?
+          </div>
+          <div class="chat-message user">
+            <strong>You:</strong> What's my attendance percentage?
+          </div>
+          <div class="chat-message bot">
+            <strong>AI:</strong> Your current attendance is 94.2%. You're doing great! Need help with anything else?
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Chatbot Preview Section End -->
+
+<!-- Call to Action Section Start -->
+<section class="cta-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 80px 0; color: white;">
+  <div class="container text-center">
+    <div class="row">
+      <div class="col-lg-8 mx-auto" data-aos="fade-up">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Ready to Transform Your Education?</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">
+          Join thousands of institutions already using our smart school management system
+        </p>
+        <div class="cta-buttons">
+          <a href="{% url 'pages:online_admission' %}" class="btn-enhanced" style="background: white; color: #667eea; margin-right: 15px;">
+            <i class="fas fa-rocket"></i> Start Application
+          </a>
+          <a href="#" class="btn-enhanced" style="background: transparent; color: white; border: 2px solid white;">
+            <i class="fas fa-calendar"></i> Schedule Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Call to Action Section End -->
+
+<!-- Departments Preview -->
+{% if departments %}
+<section class="departments-section" style="padding: 100px 0; background: #f8f9fa;">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <h2>Our Departments</h2>
+      <p>Explore our diverse academic departments and programs</p>
+    </div>
+    
+    <div class="row">
+      {% for dept in departments %}
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+        <div class="department-card" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div class="dept-icon" style="width: 60px; height: 60px; margin: 0 auto 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+            {% if dept.department_icon %}
+              <img src="{{ dept.department_icon.url }}" alt="{{ dept.name }}" style="width: 30px; height: 30px;">
+            {% else %}
+              <i class="fas fa-graduation-cap"></i>
+            {% endif %}
+          </div>
+          <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">{{ dept.name }}</h4>
+          <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 1rem;">{{ dept.description|default:"Excellence in education and research" }}</p>
+          <a href="#" style="color: #667eea; text-decoration: none; font-weight: 600;">
+            Learn More <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Enhanced JavaScript -->
+<script src="{% static 'landing/js/enhanced.js' %}"></script>
+<!-- AOS Animation Library -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100
+  });
+</script>
+
+<!-- Include Chatbot Widget (available to all visitors) -->
+{% include 'chatbot/widget.html' %}
+
+<!-- Chatbot Widget Styles and Scripts for Landing Page -->
+<script>
+// Initialize chatbot widget for landing page visitors
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize chatbot for all visitors (both authenticated and anonymous)
+    fetch('{% url "chatbot:api_status" %}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.enabled) {
+                // Initialize chatbot widget
+                const widget = new ChatbotWidget();
+                window.chatbotWidget = widget;
+                
+                // Apply landing page specific styling
+                document.documentElement.style.setProperty('--chatbot-color', '#667eea');
+                
+                // Set landing page specific welcome message
+                if (!window.chatbotWidget.hasWelcomeMessage && !data.user_can_access) {
+                    setTimeout(() => {
+                        window.chatbotWidget.addMessage('ai', 
+                            'Welcome to {{ request_institute.name|default:"Smart School Management" }}! 🎓 I can help you with admissions, courses, fees, and general information. How can I assist you today?'
+                        );
+                        window.chatbotWidget.hasWelcomeMessage = true;
+                    }, 2000);
+                }
+                
+                console.log('✅ Landing page chatbot loaded successfully');
+            } else {
+                console.log('ℹ️ Chatbot not available');
+            }
+        })
+        .catch(error => {
+            console.warn('Failed to load chatbot status:', error);
+        });
+});
+</script>
+
+<!-- Landing Page Specific Chatbot Styling -->
+<style>
+/* Landing Page Chatbot Customizations */
+.chatbot-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+    border: none;
+    outline: none;
+    animation: chatbotPulse 2s infinite;
+}
+
+@keyframes chatbotPulse {
+    0% {
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3), 0 0 0 0 rgba(102, 126, 234, 0.7);
+    }
+    70% {
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3), 0 0 0 10px rgba(102, 126, 234, 0);
+    }
+    100% {
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3), 0 0 0 0 rgba(102, 126, 234, 0);
+    }
+}
+
+.chatbot-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    animation: none;
+}
+
+.chatbot-toggle:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+.chatbot-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff6b6b;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+.chatbot-window {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 350px;
+    height: 500px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.chatbot-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.chatbot-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+}
+
+.chatbot-title {
+    font-weight: 600;
+    flex: 1;
+    font-size: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.chatbot-controls {
+    display: flex;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.chatbot-controls .btn {
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.chatbot-controls .btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+.chatbot-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: linear-gradient(to bottom, #f8f9ff 0%, #ffffff 100%);
+}
+
+.chatbot-message {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: messageAppear 0.3s ease;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chatbot-message.user {
+    flex-direction: row-reverse;
+}
+
+.chatbot-message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.chatbot-message.ai .chatbot-message-avatar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.chatbot-message.user .chatbot-message-avatar {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: white;
+}
+
+.chatbot-message-content {
+    max-width: 80%;
+    padding: 12px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.chatbot-message.ai .chatbot-message-content {
+    background: white;
+    color: #333;
+    border-bottom-left-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.chatbot-message.user .chatbot-message-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 2px 12px rgba(102, 126, 234, 0.3);
+}
+
+.chatbot-input-area {
+    border-top: 1px solid rgba(102, 126, 234, 0.1);
+    background: white;
+}
+
+.chatbot-input-area .input-group {
+    padding: 20px;
+    margin: 0;
+    display: flex;
+    gap: 12px;
+}
+
+.chatbot-input-area .form-control {
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 14px;
+    flex: 1;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.chatbot-input-area .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.chatbot-input-area .btn {
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.chatbot-input-area .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.chatbot-input-area .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.chatbot-quick-actions {
+    padding: 0 20px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.quick-action-btn {
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #667eea;
+    font-weight: 500;
+}
+
+.quick-action-btn:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.chatbot-footer {
+    padding: 15px 20px;
+    border-top: 1px solid rgba(102, 126, 234, 0.1);
+    background: linear-gradient(to right, #f8f9ff 0%, #ffffff 100%);
+    text-align: center;
+    font-size: 12px;
+    color: #667eea;
+}
+
+.chatbot-footer a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.chatbot-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Typing indicator */
+.chatbot-typing {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 12px 18px;
+    background: white;
+    border-radius: 20px;
+    border-bottom-left-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    margin-bottom: 20px;
+}
+
+.chatbot-typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #667eea;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.chatbot-typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.chatbot-typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    30% {
+        transform: translateY(-15px);
+        opacity: 1;
+    }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .chatbot-widget {
+        bottom: 10px;
+        right: 10px;
+    }
+    
+    .chatbot-window {
+        width: calc(100vw - 20px);
+        height: calc(100vh - 100px);
+        bottom: 70px;
+        right: -10px;
+        border-radius: 20px 20px 0 0;
+    }
+    
+    .chatbot-toggle {
+        width: 55px;
+        height: 55px;
+        font-size: 20px;
+    }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+    .chatbot-toggle {
+        animation: none;
+        transition: none;
+    }
+    
+    .chatbot-window {
+        animation: none;
+    }
+    
+    .chatbot-typing span {
+        animation: none;
+        opacity: 0.7;
+    }
+    
+    .chatbot-badge {
+        animation: none;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .chatbot-toggle {
+        border: 3px solid white;
+    }
+    
+    .chatbot-window {
+        border: 3px solid #000;
+    }
+    
+    .chatbot-message-content {
+        border: 2px solid #000;
+    }
+}
+
+/* Hide widget initially until JavaScript loads */
+.chatbot-widget {
+    display: none;
+}
+</style>
+{% endblock %}

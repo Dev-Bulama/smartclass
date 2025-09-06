@@ -1,0 +1,304 @@
+{% load static %}
+
+<nav class="navbar navbar-expand-lg fixed-top navbar-enhanced">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a href="/" class="navbar-brand">
+            <img src="{% if request_institute.logo %}{{ request_institute.logo.url }}{% else %}{% static 'landing/img/logo.png' %}{% endif %}"
+                 alt="{{ request_institute.name|default:'Smart School' }}"
+                 height="50"
+                 style="transition: all 0.3s ease;">
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggler border-0" 
+                type="button" 
+                data-bs-toggle="collapse" 
+                data-bs-target="#navbarCollapse" 
+                aria-controls="navbarCollapse" 
+                aria-expanded="false" 
+                aria-label="Toggle navigation"
+                style="background: none; box-shadow: none;">
+            <span style="display: block; width: 25px; height: 3px; background: #2c3e50; margin: 5px 0; transition: 0.3s;"></span>
+            <span style="display: block; width: 25px; height: 3px; background: #2c3e50; margin: 5px 0; transition: 0.3s;"></span>
+            <span style="display: block; width: 25px; height: 3px; background: #2c3e50; margin: 5px 0; transition: 0.3s;"></span>
+        </button>
+
+        <!-- Navigation Menu -->
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/" data-section="home">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#features" data-section="features">
+                        <i class="fas fa-star"></i> Features
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'notices:notices' %}">
+                        <i class="fas fa-bell"></i> Notices
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'articles:home' %}">
+                        <i class="fas fa-blog"></i> Blog
+                    </a>
+                </li>
+                {% if departments %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" 
+                       href="#" 
+                       id="departmentsDropdown" 
+                       role="button" 
+                       data-bs-toggle="dropdown" 
+                       aria-expanded="false">
+                        <i class="fas fa-graduation-cap"></i> Departments
+                    </a>
+                    <ul class="dropdown-menu" style="border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-radius: 8px;">
+                        {% for dept in departments %}
+                        <li>
+                            <a class="dropdown-item" href="#" style="padding: 10px 20px; transition: all 0.3s ease;">
+                                {{ dept.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+
+            <!-- Right Side Navigation -->
+            <ul class="navbar-nav ms-auto">
+                {% if request.user.is_authenticated %}
+                    <!-- Authenticated User Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" 
+                           href="#" 
+                           id="userDropdown" 
+                           role="button" 
+                           data-bs-toggle="dropdown" 
+                           aria-expanded="false"
+                           style="gap: 8px;">
+                            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 600;">
+                                {{ request.user.first_name|first|default:request.user.username|first }}
+                            </div>
+                            <span>{{ request.user.first_name|default:request.user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-radius: 8px; min-width: 200px;">
+                            <li>
+                                <a class="dropdown-item" href="{% url account_urls.profile_complete %}" style="padding: 12px 20px;">
+                                    <i class="fas fa-user-circle"></i> My Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url account_urls.dashboard %}" style="padding: 12px 20px;">
+                                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'account_logout' %}" style="padding: 12px 20px; color: #dc3545;">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <!-- Guest User Menu -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'account_login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-signin-enhanced" href="{% url 'pages:online_admission' %}">
+                            <i class="fas fa-user-plus"></i> Apply Now
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Chatbot Toggle -->
+                <li class="nav-item">
+                    <a class="nav-link" 
+                       href="#" 
+                       onclick="openChatbot()" 
+                       title="Chat with AI Assistant"
+                       style="color: #667eea;">
+                        <i class="fas fa-robot"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Enhanced Mobile Menu Styles -->
+<style>
+.navbar-toggler:focus {
+    box-shadow: none !important;
+}
+
+.navbar-nav .nav-link {
+    position: relative;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #667eea !important;
+    transform: translateY(-1px);
+}
+
+.navbar-nav .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 3px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+}
+
+.dropdown-menu {
+    animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-item:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    transform: translateX(5px);
+}
+
+/* Mobile Menu Enhancements */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-top: 15px;
+    }
+    
+    .navbar-nav .nav-link {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 2px 0;
+    }
+    
+    .navbar-nav .nav-link:hover {
+        background: #f8f9fa;
+    }
+    
+    .btn-signin-enhanced {
+        margin: 10px 0;
+        display: block;
+        text-align: center;
+    }
+}
+
+/* Navbar scroll behavior */
+.navbar-enhanced {
+    transition: all 0.3s ease;
+}
+
+.navbar-enhanced.scrolled {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+}
+</style>
+
+<!-- Enhanced Navbar JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+                // Close mobile menu if open
+                const navbarCollapse = document.getElementById('navbarCollapse');
+                if (navbarCollapse.classList.contains('show')) {
+                    navbarCollapse.classList.remove('show');
+                }
+            }
+        });
+    });
+
+    // Active section highlighting
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link[data-section]');
+        
+        // Navbar background on scroll
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+        
+        // Active section detection
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            if (window.scrollY >= sectionTop - 200) {
+                current = section.getAttribute('id');
+            }
+        });
+        
+        // Update active nav link
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('data-section') === current) {
+                link.classList.add('active');
+            }
+        });
+    });
+
+    // Mobile menu toggle animation
+    const toggler = document.querySelector('.navbar-toggler');
+    const togglerSpans = toggler.querySelectorAll('span');
+    
+    toggler.addEventListener('click', function() {
+        const collapsed = navbarCollapse.classList.contains('show');
+        
+        if (!collapsed) {
+            // Animate to X
+            togglerSpans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+            togglerSpans[1].style.opacity = '0';
+            togglerSpans[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
+        } else {
+            // Animate back to hamburger
+            togglerSpans[0].style.transform = 'none';
+            togglerSpans[1].style.opacity = '1';
+            togglerSpans[2].style.transform = 'none';
+        }
+    });
+});
+</script>

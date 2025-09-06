@@ -1,0 +1,514 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Facial Recognition Attendance Dashboard{% endblock %}
+
+{% block headrefs %}
+<link rel="stylesheet" href="{% static 'attendance/css/dashboard.css' %}">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">
+                        <i class="fas fa-user-check text-primary"></i>
+                        Facial Recognition Attendance
+                    </h1>
+                    <p class="text-muted mb-0">Real-time attendance monitoring and management</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'attendance:quick_attendance' %}" class="btn btn-primary">
+                        <i class="fas fa-camera"></i> Quick Attendance
+                    </a>
+                    <a href="{% url 'attendance:session_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> New Session
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <!-- Total Enrolled Students -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Enrolled Students
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ total_enrolled_students }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col">
+                            <a href="{% url 'attendance:face_enrollment_list' %}" class="btn btn-sm btn-outline-primary">
+                                Manage Enrollments
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Sessions Today -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Active Sessions Today
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ active_sessions_today }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col">
+                            <a href="{% url 'attendance:session_list' %}" class="btn btn-sm btn-outline-success">
+                                View Sessions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Records Today -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Attendance Today
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ attendance_records_today }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col">
+                            <small class="text-muted">
+                                <i class="fas fa-chart-line"></i>
+                                Recognition Rate: {{ weekly_stats.face_recognition_records|default:0 }}/{{ weekly_stats.total_records|default:1 }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Online Kiosks -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Online Kiosks
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ online_kiosks }}/{{ total_kiosks }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-desktop fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col">
+                            <a href="{% url 'attendance:kiosk_list' %}" class="btn btn-sm btn-outline-warning">
+                                Manage Kiosks
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics Row -->
+    <div class="row mb-4">
+        <!-- Weekly Statistics Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-area"></i> Weekly Attendance Overview
+                    </h6>
+                    <a href="{% url 'attendance:analytics' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-chart-line"></i> Detailed Analytics
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Records
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ weekly_stats.total_records|default:0 }}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Face Recognition
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ weekly_stats.face_recognition_records|default:0 }}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Avg Confidence
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ weekly_stats.average_confidence|floatformat:1|default:0 }}%
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Unique Students
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ weekly_stats.unique_students|default:0 }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Statistics -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-graduation-cap"></i> Department Overview
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% for dept in department_stats %}
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="font-weight-bold">{{ dept.name }}</div>
+                            <small class="text-muted">{{ dept.total_students }} enrolled students</small>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-weight-bold text-primary">{{ dept.total_attendance_today }}</div>
+                            <small class="text-muted">today</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">No department data available</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities Row -->
+    <div class="row">
+        <!-- Recent Enrollments -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-user-plus"></i> Recent Enrollments
+                    </h6>
+                    <a href="{% url 'attendance:face_enrollment_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Enroll
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% for enrollment in recent_enrollments %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="mr-3">
+                            {% if enrollment.enrollment_photo %}
+                            <img src="{{ enrollment.enrollment_photo.url }}" 
+                                 class="rounded-circle" 
+                                 width="40" height="40"
+                                 style="object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="font-weight-bold">{{ enrollment.student.admission_student.name }}</div>
+                            <small class="text-muted">
+                                {{ enrollment.get_encoding_quality_display }} quality • 
+                                {{ enrollment.created|timesince }} ago
+                            </small>
+                        </div>
+                        <div>
+                            {% if enrollment.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">No recent enrollments</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-alt"></i> Recent Sessions
+                    </h6>
+                    <a href="{% url 'attendance:session_create' %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Create
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% for session in recent_sessions %}
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="font-weight-bold">{{ session.name }}</div>
+                            <small class="text-muted">
+                                {{ session.department.name }} • 
+                                {{ session.start_time|date:"M d, H:i" }}
+                            </small>
+                        </div>
+                        <div class="text-right">
+                            {% if session.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Ended</span>
+                            {% endif %}
+                            <div class="small text-muted">
+                                {{ session.total_students_present }}/{{ session.total_students_expected }}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">No recent sessions</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Attendance -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-clock"></i> Live Attendance Feed
+                    </h6>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% for record in recent_attendance %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="mr-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center
+                                        {% if record.method == 'face_recognition' %}bg-success{% else %}bg-primary{% endif %} 
+                                        text-white" style="width: 35px; height: 35px;">
+                                {% if record.method == 'face_recognition' %}
+                                <i class="fas fa-user-check"></i>
+                                {% else %}
+                                <i class="fas fa-edit"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="font-weight-bold">{{ record.student.admission_student.name }}</div>
+                            <small class="text-muted">
+                                {{ record.session.name }} • 
+                                {{ record.check_in_time|timesince }} ago
+                                {% if record.recognition_confidence %}
+                                • {{ record.recognition_confidence|floatformat:1|mul:100 }}% confidence
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            <span class="badge badge-{% if record.status == 'present' %}success{% elif record.status == 'late' %}warning{% else %}secondary{% endif %}">
+                                {{ record.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">No recent attendance records</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Row -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-bolt"></i> Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'attendance:quick_attendance' %}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-camera fa-2x mb-2"></i><br>
+                                Quick Attendance
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'attendance:face_enrollment_create' %}" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-user-plus fa-2x mb-2"></i><br>
+                                Enroll Student
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'attendance:session_create' %}" class="btn btn-outline-info btn-lg w-100">
+                                <i class="fas fa-calendar-plus fa-2x mb-2"></i><br>
+                                New Session
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'attendance:report_create' %}" class="btn btn-outline-warning btn-lg w-100">
+                                <i class="fas fa-file-alt fa-2x mb-2"></i><br>
+                                Generate Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script>
+// Dashboard JavaScript
+$(document).ready(function() {
+    // Initialize charts
+    initializeWeeklyChart();
+    
+    // Auto-refresh recent activities every 30 seconds
+    setInterval(function() {
+        refreshRecentActivities();
+    }, 30000);
+});
+
+function initializeWeeklyChart() {
+    const ctx = document.getElementById('weeklyChart');
+    if (!ctx) return;
+    
+    // Sample data - in real implementation, this would come from the backend
+    const weeklyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Face Recognition',
+                data: [12, 19, 3, 5, 2, 3, 8],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }, {
+                label: 'Manual Entry',
+                data: [2, 3, 20, 5, 1, 4, 2],
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: false,
+                },
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function refreshRecentActivities() {
+    // In real implementation, this would make AJAX calls to refresh data
+    console.log('Refreshing recent activities...');
+}
+
+// Real-time updates using WebSocket (if available)
+if (typeof WebSocket !== 'undefined') {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = protocol + '//' + window.location.host + '/ws/attendance/';
+    
+    try {
+        const socket = new WebSocket(wsUrl);
+        
+        socket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            if (data.type === 'attendance_update') {
+                // Update dashboard with new attendance data
+                updateAttendanceStats(data);
+            }
+        };
+        
+        socket.onopen = function(e) {
+            console.log('WebSocket connection established');
+        };
+        
+        socket.onerror = function(e) {
+            console.log('WebSocket error:', e);
+        };
+    } catch (e) {
+        console.log('WebSocket not available:', e);
+    }
+}
+
+function updateAttendanceStats(data) {
+    // Update statistics cards with real-time data
+    if (data.attendance_count) {
+        document.querySelector('[data-stat="attendance_today"]').textContent = data.attendance_count;
+    }
+    if (data.active_sessions) {
+        document.querySelector('[data-stat="active_sessions"]').textContent = data.active_sessions;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Kiosk - {% if kiosk.name %}{{ kiosk.name }}{% else %}Smart Attendance{% endif %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom Kiosk Styles -->
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --dark-color: #2c3e50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .kiosk-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kiosk-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .kiosk-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+            text-align: center;
+        }
+
+        .kiosk-subtitle {
+            font-size: 1.1rem;
+            color: #6c757d;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .kiosk-main {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .camera-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .video-container {
+            position: relative;
+            flex: 1;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+        }
+
+        .video-status {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .camera-controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-btn.success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #20c997 100%);
+        }
+
+        .control-btn.danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #e74c3c 100%);
+        }
+
+        .info-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .info-card h5 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.active {
+            background-color: var(--success-color);
+        }
+
+        .status-indicator.inactive {
+            background-color: var(--danger-color);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+
+        .recent-attendance {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .attendance-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            animation: slideIn 0.3s ease;
+        }
+
+        .attendance-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .student-id {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .attendance-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .confidence-badge {
+            background: var(--success-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .kiosk-footer {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #20c997 100%);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #e74c3c 100%);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #f39c12 100%);
+            color: var(--dark-color);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .kiosk-main {
+                flex-direction: column;
+                padding: 10px;
+            }
+            
+            .camera-section {
+                order: 1;
+            }
+            
+            .info-section {
+                order: 2;
+            }
+            
+            .kiosk-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="kiosk-container">
+        <!-- Header -->
+        <div class="kiosk-header">
+            <h1 class="kiosk-title">
+                <i class="fas fa-camera me-3"></i>
+                Smart Attendance Kiosk
+            </h1>
+            <p class="kiosk-subtitle">
+                {% if kiosk.location %}{{ kiosk.location }}{% else %}Attendance Terminal{% endif %}
+            </p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="kiosk-main">
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    
+                    <!-- Video Status Overlay -->
+                    <div id="videoStatus" class="video-overlay" style="display: none;">
+                        <div class="video-status">
+                            <div class="loading-spinner"></div>
+                            <p class="mt-3">Initializing camera...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Camera Controls -->
+                <div class="camera-controls">
+                    <button id="startBtn" class="control-btn success">
+                        <i class="fas fa-play me-2"></i>Start Recognition
+                    </button>
+                    <button id="stopBtn" class="control-btn danger" disabled>
+                        <i class="fas fa-stop me-2"></i>Stop Recognition
+                    </button>
+                    <button id="captureBtn" class="control-btn">
+                        <i class="fas fa-camera me-2"></i>Manual Capture
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-section">
+                <!-- Session Status -->
+                <div class="info-card">
+                    <h5>
+                        <i class="fas fa-clock"></i>
+                        Session Status
+                        <span class="status-indicator {% if active_session %}active{% else %}inactive{% endif %}"></span>
+                    </h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Status:</strong><br>
+                            <span class="{% if active_session %}text-success{% else %}text-danger{% endif %}">
+                                {% if active_session %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </div>
+                        <div class="col-6">
+                            <strong>Time:</strong><br>
+                            <span id="currentTime"></span>
+                        </div>
+                    </div>
+                    {% if active_session %}
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <strong>Started:</strong><br>
+                            <small>{{ active_session.start_time|date:"H:i" }}</small>
+                        </div>
+                        <div class="col-6">
+                            <strong>Ends:</strong><br>
+                            <small>{{ active_session.end_time|date:"H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Recognition Settings -->
+                <div class="info-card">
+                    <h5><i class="fas fa-cogs"></i>Recognition Settings</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Tolerance:</strong><br>
+                            <span class="badge bg-primary">{{ recognition_tolerance|default:75 }}%</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>Auto Capture:</strong><br>
+                            <span class="badge {% if auto_capture %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if auto_capture %}Enabled{% else %}Disabled{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Attendance -->
+                <div class="info-card">
+                    <h5><i class="fas fa-list"></i>Recent Attendance</h5>
+                    <div id="recentAttendance" class="recent-attendance">
+                        {% if recent_records %}
+                            {% for record in recent_records %}
+                            <div class="attendance-item">
+                                <div class="student-info">
+                                    <div class="student-name">{{ record.student.user.get_full_name }}</div>
+                                    <div class="student-id">ID: {{ record.student.student_id }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="attendance-time">{{ record.timestamp|date:"H:i:s" }}</div>
+                                    {% if record.confidence %}
+                                    <div class="confidence-badge">{{ record.confidence|floatformat:0 }}%</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-clipboard-list fa-2x mb-3"></i>
+                                <p>No recent attendance records</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="kiosk-footer">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <small class="text-muted">
+                        <i class="fas fa-wifi"></i> 
+                        Status: <span id="connectionStatus" class="text-success">Connected</span>
+                    </small>
+                </div>
+                <div class="col-md-4 text-center">
+                    <small class="text-muted">
+                        Device: {% if kiosk.device_id %}{{ kiosk.device_id }}{% else %}Unknown{% endif %}
+                    </small>
+                </div>
+                <div class="col-md-4 text-end">
+                    <small class="text-muted">
+                        Last Sync: <span id="lastSync">Just now</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Kiosk JavaScript -->
+    <script>
+        class AttendanceKiosk {
+            constructor() {
+                // DOM elements
+                this.video = document.getElementById('video');
+                this.canvas = document.getElementById('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.captureBtn = document.getElementById('captureBtn');
+                this.videoStatus = document.getElementById('videoStatus');
+                this.recentAttendance = document.getElementById('recentAttendance');
+                
+                // State
+                this.isProcessing = false;
+                this.isRecognitionActive = false;
+                this.faceDetectionInterval = null;
+                this.heartbeatInterval = null;
+                this.stream = null;
+                
+                // Configuration from Django template
+                this.config = {
+                    kioskId: '{% if kiosk.device_id %}{{ kiosk.device_id }}{% else %}default{% endif %}',
+                    sessionId: {% if active_session %}'{{ active_session.id }}'{% else %}null{% endif %},
+                    tolerance: {{ recognition_tolerance|default:75 }},
+                    autoCapture: {{ auto_capture|yesno:"true,false" }},
+                    recognizeEndpoint: '{% url "attendance:kiosk_recognize_api" %}',
+                    heartbeatEndpoint: '{% url "attendance:kiosk_heartbeat_api" %}',
+                    csrfToken: '{{ csrf_token }}'
+                };
+                
+                this.init();
+            }
+            
+            async init() {
+                try {
+                    this.bindEvents();
+                    this.updateClock();
+                    this.startHeartbeat();
+                    
+                    if (this.config.sessionId) {
+                        await this.initCamera();
+                    } else {
+                        this.showNotification('No active session. Please start a session to begin attendance.', 'warning');
+                    }
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    this.showNotification('Failed to initialize kiosk. Please refresh the page.', 'error');
+                }
+            }
+            
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startRecognition());
+                this.stopBtn.addEventListener('click', () => this.stopRecognition());
+                this.captureBtn.addEventListener('click', () => this.manualCapture());
+                
+                // Handle page visibility changes
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.pauseOperations();
+                    } else {
+                        this.resumeOperations();
+                    }
+                });
+                
+                // Handle errors
+                window.addEventListener('error', (e) => {
+                    console.error('Kiosk error:', e.error);
+                    this.showNotification('An error occurred. Check console for details.', 'error');
+                });
+            }
+            
+            async initCamera() {
+                try {
+                    this.showVideoStatus(true, 'Requesting camera access...');
+                    
+                    const constraints = {
+                        video: {
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            facingMode: 'user'
+                        },
+                        audio: false
+                    };
+                    
+                    this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    this.video.srcObject = this.stream;
+                    
+                    this.video.addEventListener('loadedmetadata', () => {
+                        this.canvas.width = this.video.videoWidth;
+                        this.canvas.height = this.video.videoHeight;
+                        this.showVideoStatus(false);
+                        this.showNotification('Camera initialized successfully', 'success');
+                    });
+                    
+                } catch (error) {
+                    console.error('Camera initialization error:', error);
+                    this.showVideoStatus(true, 'Camera access denied or unavailable');
+                    this.showNotification('Could not access camera. Please check permissions.', 'error');
+                }
+            }
+            
+            startRecognition() {
+                if (!this.config.sessionId) {
+                    this.showNotification('No active session available', 'warning');
+                    return;
+                }
+                
+                if (!this.stream) {
+                    this.showNotification('Camera not initialized', 'error');
+                    return;
+                }
+                
+                this.isRecognitionActive = true;
+                this.startBtn.disabled = true;
+                this.stopBtn.disabled = false;
+                
+                if (this.config.autoCapture) {
+                    this.faceDetectionInterval = setInterval(() => {
+                        this.detectAndRecognize();
+                    }, 2000); // Check every 2 seconds
+                }
+                
+                this.showNotification('Face recognition started', 'success');
+            }
+            
+            stopRecognition() {
+                this.isRecognitionActive = false;
+                this.startBtn.disabled = false;
+                this.stopBtn.disabled = true;
+                
+                if (this.faceDetectionInterval) {
+                    clearInterval(this.faceDetectionInterval);
+                    this.faceDetectionInterval = null;
+                }
+                
+                this.showNotification('Face recognition stopped', 'warning');
+            }
+            
+            async detectAndRecognize() {
+                if (this.isProcessing || !this.isRecognitionActive) return;
+                
+                try {
+                    this.isProcessing = true;
+                    
+                    // Capture frame from video
+                    this.ctx.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
+                    const imageData = this.canvas.toDataURL('image/jpeg', 0.8);
+                    
+                    // Send to recognition API
+                    const response = await fetch(this.config.recognizeEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.config.csrfToken
+                        },
+                        body: JSON.stringify({
+                            image: imageData,
+                            session_id: this.config.sessionId,
+                            kiosk_id: this.config.kioskId,
+                            tolerance: this.config.tolerance
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success && data.recognized) {
+                        this.handleSuccessfulRecognition(data);
+                    } else if (data.face_detected) {
+                        this.drawFaceBox(data.face_coordinates);
+                    }
+                    
+                } catch (error) {
+                    console.error('Recognition error:', error);
+                } finally {
+                    this.isProcessing = false;
+                }
+            }
+            
+            async manualCapture() {
+                if (this.isProcessing) return;
+                
+                try {
+                    this.isProcessing = true;
+                    this.captureBtn.disabled = true;
+                    this.captureBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                    
+                    // Capture and process
+                    await this.detectAndRecognize();
+                    
+                } finally {
+                    this.isProcessing = false;
+                    this.captureBtn.disabled = false;
+                    this.captureBtn.innerHTML = '<i class="fas fa-camera me-2"></i>Manual Capture';
+                }
+            }
+            
+            handleSuccessfulRecognition(data) {
+                // Show success notification
+                this.showNotification(
+                    `Welcome ${data.student_name}! Attendance recorded (${data.confidence}% confidence)`,
+                    'success'
+                );
+                
+                // Add to recent attendance list
+                this.addToRecentAttendance({
+                    student_name: data.student_name,
+                    student_id: data.student_id,
+                    confidence: data.confidence,
+                    timestamp: new Date()
+                });
+                
+                // Draw green box around face
+                if (data.face_coordinates) {
+                    this.drawFaceBox(data.face_coordinates, '#28a745');
+                }
+                
+                // Clear the highlight after 3 seconds
+                setTimeout(() => {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                }, 3000);
+            }
+            
+            drawFaceBox(coordinates, color = '#667eea') {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                if (coordinates && coordinates.length === 4) {
+                    this.ctx.strokeStyle = color;
+                    this.ctx.lineWidth = 3;
+                    this.ctx.strokeRect(
+                        coordinates[0],
+                        coordinates[1],
+                        coordinates[2] - coordinates[0],
+                        coordinates[3] - coordinates[1]
+                    );
+                }
+            }
+            
+            addToRecentAttendance(record) {
+                const attendanceItem = document.createElement('div');
+                attendanceItem.className = 'attendance-item';
+                attendanceItem.innerHTML = `
+                    <div class="student-info">
+                        <div class="student-name">${record.student_name}</div>
+                        <div class="student-id">ID: ${record.student_id}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="attendance-time">${record.timestamp.toLocaleTimeString()}</div>
+                        <div class="confidence-badge">${Math.round(record.confidence)}%</div>
+                    </div>
+                `;
+                
+                // Add to top of list
+                this.recentAttendance.insertBefore(attendanceItem, this.recentAttendance.firstChild);
+                
+                // Remove items if more than 10
+                const items = this.recentAttendance.querySelectorAll('.attendance-item');
+                if (items.length > 10) {
+                    items[items.length - 1].remove();
+                }
+            }
+            
+            showVideoStatus(show, message = '') {
+                if (show) {
+                    this.videoStatus.querySelector('p').textContent = message;
+                    this.videoStatus.style.display = 'block';
+                } else {
+                    this.videoStatus.style.display = 'none';
+                }
+            }
+            
+            showNotification(message, type = 'success') {
+                // Remove existing notifications
+                document.querySelectorAll('.notification').forEach(n => n.remove());
+                
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas ${type === 'success' ? 'fa-check' : type === 'error' ? 'fa-times' : 'fa-exclamation'} me-2"></i>
+                    ${message}
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }
+            
+            updateClock() {
+                const updateTime = () => {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString();
+                    document.getElementById('currentTime').textContent = timeString;
+                };
+                
+                updateTime();
+                setInterval(updateTime, 1000);
+            }
+            
+            startHeartbeat() {
+                // Send heartbeat every 30 seconds
+                this.heartbeatInterval = setInterval(async () => {
+                    try {
+                        const response = await fetch(this.config.heartbeatEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': this.config.csrfToken
+                            },
+                            body: JSON.stringify({
+                                kiosk_id: this.config.kioskId,
+                                status: this.isRecognitionActive ? 'active' : 'idle'
+                            })
+                        });
+                        
+                        if (response.ok) {
+                            document.getElementById('connectionStatus').textContent = 'Connected';
+                            document.getElementById('connectionStatus').className = 'text-success';
+                            document.getElementById('lastSync').textContent = 'Just now';
+                        } else {
+                            throw new Error('Heartbeat failed');
+                        }
+                    } catch (error) {
+                        console.error('Heartbeat error:', error);
+                        document.getElementById('connectionStatus').textContent = 'Disconnected';
+                        document.getElementById('connectionStatus').className = 'text-danger';
+                    }
+                }, 30000);
+            }
+            
+            pauseOperations() {
+                if (this.isRecognitionActive) {
+                    this.stopRecognition();
+                }
+                console.log('Kiosk operations paused (page hidden)');
+            }
+            
+            resumeOperations() {
+                console.log('Kiosk operations resumed (page visible)');
+            }
+            
+            cleanup() {
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                }
+                
+                if (this.faceDetectionInterval) {
+                    clearInterval(this.faceDetectionInterval);
+                }
+                
+                if (this.heartbeatInterval) {
+                    clearInterval(this.heartbeatInterval);
+                }
+            }
+        }
+        
+        // Initialize kiosk when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const kiosk = new AttendanceKiosk();
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                kiosk.cleanup();
+            });
+        });
+    </script>
+</body>
+</html>

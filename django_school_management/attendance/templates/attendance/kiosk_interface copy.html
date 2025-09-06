@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Kiosk - {{ kiosk.name }}</title>
+    {% load static %}
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Kiosk CSS -->
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .kiosk-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .kiosk-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .kiosk-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .camera-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .camera-view {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            background: #f8f9fa;
+            min-height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #video {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            border-radius: 15px;
+        }
+        
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+        
+        .face-overlay {
+            position: absolute;
+            border: 3px solid #28a745;
+            border-radius: 10px;
+            background: rgba(40, 167, 69, 0.1);
+            display: none;
+        }
+        
+        .status-panel {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .status-waiting {
+            background: linear-gradient(135deg, #17a2b8, #007bff);
+            color: white;
+        }
+        
+        .status-detecting {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .status-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .status-error {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+            color: white;
+        }
+        
+        .recognition-result {
+            display: none;
+            margin-top: 20px;
+            padding: 30px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .student-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #28a745;
+            margin: 0 auto 20px;
+            display: block;
+        }
+        
+        .confidence-meter {
+            margin: 20px 0;
+        }
+        
+        .confidence-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .kiosk-footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .session-info {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .countdown {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .kiosk-main {
+                padding: 20px;
+            }
+            
+            .camera-container {
+                padding: 20px;
+            }
+            
+            .countdown {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="kiosk-container">
+        <!-- Header -->
+        <div class="kiosk-header">
+            <h1><i class="fas fa-user-check"></i> {{ kiosk.name }}</h1>
+            <p class="mb-0">{{ kiosk.location }} | Facial Recognition Attendance</p>
+            
+            {% if active_session %}
+            <div class="session-info mt-3">
+                <h5><i class="fas fa-calendar-alt"></i> {{ active_session.name }}</h5>
+                <p class="mb-0">{{ active_session.department.name }} | Started: {{ active_session.start_time|date:"H:i" }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="kiosk-main">
+            <div class="camera-container">
+                {% if not active_session %}
+                <!-- No Active Session -->
+                <div class="alert alert-warning" role="alert">
+                    <h4><i class="fas fa-exclamation-triangle"></i> No Active Session</h4>
+                    <p>Please wait for an administrator to start an attendance session.</p>
+                </div>
+                {% else %}
+                <!-- Camera Interface -->
+                <h3><i class="fas fa-camera"></i> Position Your Face in the Camera</h3>
+                <p class="text-muted">Look directly at the camera for facial recognition</p>
+                
+                <div class="camera-view" id="cameraView">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    <div class="face-overlay" id="faceOverlay"></div>
+                    
+                    <!-- Loading State -->
+                    <div id="loadingState" class="text-center">
+                        <i class="fas fa-camera fa-4x text-muted mb-3"></i>
+                        <h5>Initializing Camera...</h5>
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+
+                <!-- Status Panel -->
+                <div class="status-panel status-waiting" id="statusPanel">
+                    <h4 id="statusText">
+                        <i class="fas fa-user-clock"></i> 
+                        Ready for Recognition
+                    </h4>
+                    <p id="statusMessage">Position your face in the camera view</p>
+                    <div class="countdown" id="countdown" style="display: none;">3</div>
+                </div>
+
+                <!-- Recognition Result -->
+                <div class="recognition-result" id="recognitionResult">
+                    <img id="studentPhoto" class="student-photo" src="" alt="Student Photo">
+                    <h3 id="studentName"></h3>
+                    <p id="studentDetails"></p>
+                    
+                    <div class="confidence-meter">
+                        <label>Recognition Confidence</label>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        <small id="confidenceText" class="text-muted"></small>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <p id="attendanceMessage" class="mb-0"></p>
+                        <small id="timeStamp" class="text-muted"></small>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="kiosk-footer">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <small class="text-muted">
+                        <i class="fas fa-wifi"></i> 
+                        Status: <span id="connectionStatus" class="text-success">Connected</span>
+                    </small>
+                </div>
+                <div class="col-md-4 text-center">
+                    <small class="text-muted">
+                        Tolerance: {{ recognition_tolerance }}% | 
+                        <span id="currentTime"></span>
+                    </small>
+                </div>
+                <div class="col-md-4 text-end">
+                    <small class="text-muted">
+                        Session: {% if active_session %}Active{% else %}Inactive{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Kiosk JavaScript -->
+    <script>
+        class AttendanceKiosk {
+            constructor() {
+                this.video = document.getElementById('video');
+                this.canvas = document.getElementById('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.isProcessing = false;
+                this.faceDetectionInterval = null;
+                this.heartbeatInterval = null;
+                
+                // Configuration from Django template
+                this.kioskId = '{{ kiosk.device_id }}';
+                this.sessionId = {% if active_session %}'{{ active_session.id }}'{% else %}null{% endif %};
+                this.tolerance = {{ recognition_tolerance }};
+                this.autoCapture = {{ auto_capture|yesno:"true,false" }};
+                
+                // API endpoints
+                this.recognizeEndpoint = '{% url "attendance:kiosk_recognize_api" %}';
+                this.heartbeatEndpoint = '{% url "attendance:kiosk_heartbeat_api" %}';
+                
+                this.init();
+            }
+            
+            async init() {
+                try {
+                    await this.initCamera();
+                    this.startFaceDetection();
+                    this.startHeartbeat();
+                    this.updateClock();
+                    
+                    document.getElementById('loadingState').style.display = 'none';
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    this.showError('Failed to initialize camera');
+                }
+            }
+            
+            async initCamera() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            width: { ideal: 640 },
+                            height: { ideal: 480 },
+                            facingMode: 'user'
+                        }
+                    });
+                    
+                    this.video.srcObject = stream;
+                    
+                    return new Promise((resolve) => {
+                        this.video.onloadedmetadata = () => {
+                            this.canvas.width = this.video.videoWidth;
+                            this.canvas.height = this.video.videoHeight;
+                            resolve();
+                        };
+                    });
+                } catch (error) {
+                    throw new Error('Camera access denied or unavailable');
+                }
+            }
+            
+            startFaceDetection() {
+                if (!this.sessionId) return;
+                
+                this.faceDetectionInterval = setInterval(() => {
+                    if (!this.isProcessing && this.autoCapture) {
+                        this.detectAndCapture();
+                    }
+                }, 1000); // Check every second
+            }
+            
+            async detectAndCapture() {
+                if (this.isProcessing) return;
+                
+                try {
+                    // Draw current frame to canvas
+                    this.ctx.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
+                    
+                    // Get image data
+                    const imageData = this.canvas.toDataURL('image/jpeg', 0.8);
+                    
+                    // Simple face detection (in production, use more sophisticated detection)
+                    if (await this.detectFace()) {
+                        this.isProcessing = true;
+                        this.showStatus('detecting', 'Face detected! Processing...', true);
+                        
+                        await this.recognizeFace(imageData);
+                    }
+                } catch (error) {
+                    console.error('Detection error:', error);
+                }
+            }
+            
+            async detectFace() {
+                // Placeholder for face detection logic
+                // In production, this would use face-api.js or similar
+                return Math.random() > 0.7; // Simulate face detection
+            }
+            
+            async recognizeFace(imageData) {
+                try {
+                    const response = await fetch(this.recognizeEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            kiosk_id: this.kioskId,
+                            session_id: this.sessionId,
+                            image_data: imageData
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.showSuccess(result);
+                    } else {
+                        this.showError(result.error);
+                    }
+                } catch (error) {
+                    console.error('Recognition error:', error);
+                    this.showError('Network error during recognition');
+                } finally {
+                    setTimeout(() => {
+                        this.isProcessing = false;
+                        this.resetInterface();
+                    }, 3000);
+                }
+            }
+            
+            showStatus(type, message, showSpinner = false) {
+                const panel = document.getElementById('statusPanel');
+                const text = document.getElementById('statusText');
+                const msg = document.getElementById('statusMessage');
+                
+                panel.className = `status-panel status-${type}`;
+                text.innerHTML = showSpinner ? 
+                    `<div class="loading-spinner"></div> ${message}` : 
+                    message;
+                msg.textContent = '';
+            }
+            
+            showSuccess(result) {
+                this.showStatus('success', `Welcome, ${result.student_name}!`);
+                
+                // Show recognition result
+                const resultDiv = document.getElementById('recognitionResult');
+                document.getElementById('studentName').textContent = result.student_name;
+                document.getElementById('studentDetails').textContent = `Roll: ${result.student_roll}`;
+                document.getElementById('attendanceMessage').textContent = result.message;
+                document.getElementById('timeStamp').textContent = `Marked at ${new Date(result.check_in_time).toLocaleTimeString()}`;
+                
+                // Update confidence meter
+                const confidence = Math.round(result.confidence * 100);
+                document.getElementById('confidenceFill').style.width = `${confidence}%`;
+                document.getElementById('confidenceText').textContent = `${confidence}% confidence`;
+                
+                resultDiv.style.display = 'block';
+                
+                // Play success sound (if available)
+                this.playSound('success');
+            }
+            
+            showError(message) {
+                this.showStatus('error', `Recognition Failed`);
+                document.getElementById('statusMessage').textContent = message;
+                
+                // Play error sound (if available)
+                this.playSound('error');
+            }
+            
+            resetInterface() {
+                this.showStatus('waiting', 'Ready for Recognition');
+                document.getElementById('statusMessage').textContent = 'Position your face in the camera view';
+                document.getElementById('recognitionResult').style.display = 'none';
+            }
+            
+            playSound(type) {
+                // Placeholder for sound effects
+                // In production, you would play actual sound files
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(
+                        type === 'success' ? 'Attendance marked successfully' : 'Recognition failed'
+                    );
+                    utterance.rate = 1.2;
+                    utterance.volume = 0.5;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+            
+            startHeartbeat() {
+                this.heartbeatInterval = setInterval(async () => {
+                    try {
+                        const response = await fetch(this.heartbeatEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                kiosk_id: this.kioskId
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            document.getElementById('connectionStatus').className = 'text-success';
+                            document.getElementById('connectionStatus').textContent = 'Connected';
+                            
+                            // Update configuration if changed
+                            if (result.config) {
+                                this.updateConfiguration(result.config);
+                            }
+                        } else {
+                            document.getElementById('connectionStatus').className = 'text-warning';
+                            document.getElementById('connectionStatus').textContent = 'Warning';
+                        }
+                    } catch (error) {
+                        document.getElementById('connectionStatus').className = 'text-danger';
+                        document.getElementById('connectionStatus').textContent = 'Disconnected';
+                    }
+                }, 30000); // Every 30 seconds
+            }
+            
+            updateConfiguration(config) {
+                if (config.current_session_id !== this.sessionId) {
+                    // Session changed, reload page
+                    window.location.reload();
+                }
+                
+                this.tolerance = config.recognition_tolerance;
+                this.autoCapture = config.auto_capture_enabled;
+            }
+            
+            updateClock() {
+                const updateTime = () => {
+                    const now = new Date();
+                    document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+                };
+                
+                updateTime();
+                setInterval(updateTime, 1000);
+            }
+        }
+        
+        // Initialize kiosk when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if active_session %}
+            new AttendanceKiosk();
+            {% endif %}
+        });
+        
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Page is hidden, pause operations
+                console.log('Kiosk interface hidden');
+            } else {
+                // Page is visible, resume operations
+                console.log('Kiosk interface visible');
+            }
+        });
+        
+        // Handle errors
+        window.addEventListener('error', function(e) {
+            console.error('Kiosk error:', e.error);
+            // Could send error reports to server
+        });
+    </script>
+</body>
+</html>

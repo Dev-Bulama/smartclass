@@ -1,0 +1,231 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block title %}AI Chatbot - SmartClass Assistant{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'chatbot/css/chat.css' %}">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block dashboard-body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Chat Interface -->
+            <div class="card chat-container">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-robot me-2"></i>{{ settings.widget_title }}
+                        </h5>
+                        <div class="chat-actions">
+                            <button class="btn btn-sm btn-outline-light" onclick="clearChat()" title="Clear Chat">
+                                <i class="fas fa-broom"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-light" onclick="endConversation()" title="End Conversation">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Welcome Message -->
+                        <div class="message ai-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-text">{{ settings.welcome_message }}</div>
+                                <div class="message-time">{{ conversation.created|date:"H:i" }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Load existing messages -->
+                        {% for message in conversation.messages.all %}
+                        <div class="message {% if message.is_from_user %}user-message{% else %}ai-message{% endif %}">
+                            <div class="message-avatar">
+                                {% if message.is_from_user %}
+                                <i class="fas fa-user"></i>
+                                {% else %}
+                                <i class="fas fa-robot"></i>
+                                {% endif %}
+                            </div>
+                            <div class="message-content">
+                                <div class="message-text">{{ message.content|linebreaks }}</div>
+                                <div class="message-meta">
+                                    <span class="message-time">{{ message.created|date:"H:i" }}</span>
+                                    {% if not message.is_from_user %}
+                                    <span class="message-source">
+                                        {% if message.response_source == 'faq' %}
+                                        <i class="fas fa-book" title="FAQ"></i>
+                                        {% elif message.response_source == 'openai' %}
+                                        <i class="fas fa-brain" title="AI Generated"></i>
+                                        {% else %}
+                                        <i class="fas fa-question" title="Fallback"></i>
+                                        {% endif %}
+                                    </span>
+                                    <div class="message-rating" data-message-id="{{ message.id }}">
+                                        <button class="btn btn-sm rating-btn" data-rating="3" title="Helpful">
+                                            <i class="fas fa-thumbs-up"></i>
+                                        </button>
+                                        <button class="btn btn-sm rating-btn" data-rating="1" title="Unhelpful">
+                                            <i class="fas fa-thumbs-down"></i>
+                                        </button>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- Typing Indicator -->
+                        <div id="typing-indicator" class="message ai-message typing-indicator" style="display: none;">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="typing-dots">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Message Input -->
+                    <div class="chat-input-container">
+                        <form id="chat-form" class="d-flex">
+                            {% csrf_token %}
+                            <div class="input-group">
+                                <input 
+                                    type="text" 
+                                    id="message-input" 
+                                    class="form-control" 
+                                    placeholder="Type your message here..." 
+                                    maxlength="1000"
+                                    autocomplete="off"
+                                >
+                                <button type="submit" class="btn btn-primary" id="send-btn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </form>
+                        <div class="input-suggestions" id="input-suggestions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- FAQ Suggestions -->
+            {% if suggested_faqs %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Suggested FAQs</h6>
+                </div>
+                <div class="card-body">
+                    {% for faq in suggested_faqs %}
+                    <div class="faq-suggestion" data-question="{{ faq.question }}">
+                        <div class="faq-question">{{ faq.question|truncatechars:80 }}</div>
+                        <div class="faq-category">
+                            <small class="text-muted">
+                                <i class="{{ faq.category.icon|default:'fas fa-folder' }}"></i>
+                                {{ faq.category.name }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'chatbot:faq_list' %}" class="btn btn-sm btn-outline-primary">
+                        View All FAQs <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Quick Actions -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <button class="btn btn-outline-primary btn-sm quick-action" data-message="What are my grades?">
+                            <i class="fas fa-chart-line"></i> Check Grades
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-action" data-message="Show my attendance">
+                            <i class="fas fa-calendar-check"></i> Attendance
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-action" data-message="What's my schedule?">
+                            <i class="fas fa-clock"></i> Schedule
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-action" data-message="How do I reset my password?">
+                            <i class="fas fa-key"></i> Password Help
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conversation Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Conversation Info</h6>
+                </div>
+                <div class="card-body">
+                    <div class="conversation-stats">
+                        <div class="stat">
+                            <strong>{{ conversation.message_count }}</strong>
+                            <small>Messages</small>
+                        </div>
+                        <div class="stat">
+                            <strong>{{ conversation.created|date:"M d" }}</strong>
+                            <small>Started</small>
+                        </div>
+                        <div class="stat">
+                            <strong>{{ conversation.last_message_at|timesince }}</strong>
+                            <small>Last Active</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="conversation-actions">
+                        <a href="{% url 'chatbot:conversation_history' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-history"></i> View History
+                        </a>
+                        <a href="{% url 'chatbot:conversation_feedback' conversation.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-star"></i> Rate Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script src="{% static 'chatbot/js/chat.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatApp = new ChatApp({
+        conversationId: '{{ conversation.id }}',
+        sendMessageUrl: '{% url "chatbot:send_message" %}',
+        csrfToken: '{{ csrf_token }}',
+        settings: {
+            enableTypingIndicator: {{ settings.enable_typing_indicator|yesno:"true,false" }},
+            enableFaqSuggestions: {{ settings.enable_faq_suggestions|yesno:"true,false" }}
+        }
+    });
+    
+    chatApp.init();
+    
+    // Auto-scroll to bottom
+    chatApp.scrollToBottom();
+});
+</script>
+{% endblock %}

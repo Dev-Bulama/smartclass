@@ -1,0 +1,44 @@
+Defaulting to user installation because normal site-packages is not writeable
+Collecting weasyprint
+  Using cached weasyprint-66.0-py3-none-any.whl.metadata (3.7 kB)
+Collecting django-weasyprint
+  Using cached django_weasyprint-2.4.0-py3-none-any.whl.metadata (7.8 kB)
+Collecting python-dotenv
+  Using cached python_dotenv-1.1.1-py3-none-any.whl.metadata (24 kB)
+Collecting django-storages
+  Using cached django_storages-1.14.6-py3-none-any.whl.metadata (4.7 kB)
+Collecting pydyf>=0.11.0 (from weasyprint)
+  Using cached pydyf-0.11.0-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: cffi>=0.6 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from weasyprint) (1.17.1)
+Collecting tinyhtml5>=2.0.0b1 (from weasyprint)
+  Using cached tinyhtml5-2.0.0-py3-none-any.whl.metadata (2.9 kB)
+Requirement already satisfied: tinycss2>=1.4.0 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from weasyprint) (1.4.0)
+Requirement already satisfied: cssselect2>=0.8.0 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from weasyprint) (0.8.0)
+Collecting Pyphen>=0.9.1 (from weasyprint)
+  Using cached pyphen-0.17.2-py3-none-any.whl.metadata (3.2 kB)
+Requirement already satisfied: Pillow>=9.1.0 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from weasyprint) (11.3.0)
+Collecting fonttools>=4.0.0 (from fonttools[woff]>=4.0.0->weasyprint)
+  Using cached fonttools-4.59.2-cp313-cp313-win_amd64.whl.metadata (111 kB)
+Requirement already satisfied: Django>=3.2 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from django-weasyprint) (5.2.6)
+Requirement already satisfied: pycparser in c:\users\tijani\appdata\roaming\python\python313\site-packages (from cffi>=0.6->weasyprint) (2.22)
+Requirement already satisfied: webencodings in c:\users\tijani\appdata\roaming\python\python313\site-packages (from cssselect2>=0.8.0->weasyprint) (0.5.1)
+Requirement already satisfied: asgiref>=3.8.1 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from Django>=3.2->django-weasyprint) (3.9.1)
+Requirement already satisfied: sqlparse>=0.3.1 in c:\users\tijani\appdata\roaming\python\python313\site-packages (from Django>=3.2->django-weasyprint) (0.5.3)
+Requirement already satisfied: tzdata in c:\users\tijani\appdata\roaming\python\python313\site-packages (from Django>=3.2->django-weasyprint) (2025.2)
+Collecting brotli>=1.0.1 (from fonttools[woff]>=4.0.0->weasyprint)
+  Using cached Brotli-1.1.0-cp313-cp313-win_amd64.whl.metadata (5.6 kB)
+Collecting zopfli>=0.1.4 (from fonttools[woff]>=4.0.0->weasyprint)
+  Using cached zopfli-0.2.3.post1-cp313-cp313-win_amd64.whl.metadata (3.0 kB)
+Using cached weasyprint-66.0-py3-none-any.whl (301 kB)
+Downloading django_weasyprint-2.4.0-py3-none-any.whl (8.1 kB)
+Using cached python_dotenv-1.1.1-py3-none-any.whl (20 kB)
+Downloading django_storages-1.14.6-py3-none-any.whl (33 kB)
+Using cached fonttools-4.59.2-cp313-cp313-win_amd64.whl (2.3 MB)
+Using cached Brotli-1.1.0-cp313-cp313-win_amd64.whl (358 kB)
+Using cached pydyf-0.11.0-py3-none-any.whl (8.1 kB)
+Using cached pyphen-0.17.2-py3-none-any.whl (2.1 MB)
+Using cached tinyhtml5-2.0.0-py3-none-any.whl (39 kB)
+Using cached zopfli-0.2.3.post1-cp313-cp313-win_amd64.whl (99 kB)
+Installing collected packages: brotli, zopfli, tinyhtml5, python-dotenv, Pyphen, pydyf, fonttools, django-storages, weasyprint, django-weasyprint
+
+Successfully installed Pyphen-0.17.2 brotli-1.1.0 django-storages-1.14.6 django-weasyprint-2.4.0 fonttools-4.59.2 pydyf-0.11.0 python-dotenv-1.1.1 tinyhtml5-2.0.0 weasyprint-66.0 zopfli-0.2.3.post1

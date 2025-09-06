@@ -1,0 +1,235 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block title %}FAQs - SmartClass Assistant{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'chatbot/css/faq.css' %}">
+{% endblock %}
+
+{% block dashboard-body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-question-circle me-2"></i>Frequently Asked Questions</h2>
+                <a href="{% url 'chatbot:chat_interface' %}" class="btn btn-primary">
+                    <i class="fas fa-robot me-2"></i>Chat with AI Assistant
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Search and Filters -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-search me-2"></i>Search & Filter</h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="faq-search-form">
+                        <div class="mb-3">
+                            <input 
+                                type="text" 
+                                name="query" 
+                                class="form-control" 
+                                placeholder="Search FAQs..." 
+                                value="{{ form.query.value|default:'' }}"
+                            >
+                        </div>
+                        <div class="mb-3">
+                            <select name="category" class="form-control">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" 
+                                        {% if form.category.value == category.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-search me-1"></i>Search
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Categories -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-folder me-2"></i>Categories</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'chatbot:faq_list' %}" 
+                           class="list-group-item list-group-item-action {% if not form.category.value %}active{% endif %}">
+                            <i class="fas fa-list me-2"></i>All Categories
+                            <span class="badge bg-secondary float-end">{{ faqs.paginator.count }}</span>
+                        </a>
+                        {% for category in categories %}
+                        <a href="?category={{ category.id }}" 
+                           class="list-group-item list-group-item-action {% if form.category.value == category.id|stringformat:'s' %}active{% endif %}">
+                            <i class="{{ category.icon|default:'fas fa-folder' }} me-2"></i>{{ category.name }}
+                            <span class="badge bg-secondary float-end">{{ category.faqs.count }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FAQ List -->
+        <div class="col-lg-9">
+            {% if faqs %}
+            <div class="row">
+                {% for faq in faqs %}
+                <div class="col-12 mb-3">
+                    <div class="card faq-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="faq-content flex-grow-1">
+                                    <h5 class="faq-question">
+                                        <a href="{% url 'chatbot:faq_detail' faq.id %}" class="text-decoration-none">
+                                            {{ faq.question }}
+                                        </a>
+                                    </h5>
+                                    <div class="faq-answer-preview">
+                                        {{ faq.answer|striptags|truncatechars:200 }}
+                                    </div>
+                                    <div class="faq-meta mt-2">
+                                        <span class="badge bg-primary me-2">
+                                            <i class="{{ faq.category.icon|default:'fas fa-folder' }} me-1"></i>
+                                            {{ faq.category.name }}
+                                        </span>
+                                        {% if faq.view_count %}
+                                        <span class="badge bg-secondary me-2">
+                                            <i class="fas fa-eye me-1"></i>{{ faq.view_count }} views
+                                        </span>
+                                        {% endif %}
+                                        {% if faq.priority > 0 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-star me-1"></i>Featured
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="faq-actions">
+                                    <a href="{% url 'chatbot:faq_detail' faq.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button class="btn btn-outline-secondary btn-sm copy-question" 
+                                            data-question="{{ faq.question }}" title="Copy question">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if faqs.has_other_pages %}
+            <nav aria-label="FAQ pagination">
+                <ul class="pagination justify-content-center">
+                    {% if faqs.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if form.query.value %}&query={{ form.query.value }}{% endif %}{% if form.category.value %}&category={{ form.category.value }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ faqs.previous_page_number }}{% if form.query.value %}&query={{ form.query.value }}{% endif %}{% if form.category.value %}&category={{ form.category.value }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in faqs.paginator.page_range %}
+                    {% if num == faqs.number %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > faqs.number|add:'-3' and num < faqs.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if form.query.value %}&query={{ form.query.value }}{% endif %}{% if form.category.value %}&category={{ form.category.value }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if faqs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ faqs.next_page_number }}{% if form.query.value %}&query={{ form.query.value }}{% endif %}{% if form.category.value %}&category={{ form.category.value }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ faqs.paginator.num_pages }}{% if form.query.value %}&query={{ form.query.value }}{% endif %}{% if form.category.value %}&category={{ form.category.value }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <!-- No FAQs Found -->
+            <div class="text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4>No FAQs Found</h4>
+                    <p class="text-muted">Try adjusting your search criteria or browse different categories.</p>
+                    <a href="{% url 'chatbot:faq_list' %}" class="btn btn-primary">
+                        <i class="fas fa-list me-2"></i>View All FAQs
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Copy question functionality
+    document.querySelectorAll('.copy-question').forEach(button => {
+        button.addEventListener('click', function() {
+            const question = this.dataset.question;
+            navigator.clipboard.writeText(question).then(() => {
+                // Show toast notification
+                showToast('Question copied to clipboard!', 'success');
+            });
+        });
+    });
+    
+    // FAQ search form auto-submit on category change
+    document.querySelector('select[name="category"]').addEventListener('change', function() {
+        this.closest('form').submit();
+    });
+});
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}
